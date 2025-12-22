@@ -21,13 +21,17 @@ function delta
                 # COLORFGBG format is "foreground;background"
                 # Light backgrounds typically have high values (7, 15, etc.)
                 # Dark backgrounds typically have low values (0, 8, etc.)
-                set -l bg_color (string split ';' -- $COLORFGBG)[-1]
-                if test -n "$bg_color"
-                    # Values 0-8 are typically dark backgrounds
-                    if test $bg_color -le 8
-                        set theme dark
-                    else
-                        set theme light
+                set -l parts (string split ';' -- $COLORFGBG)
+                if test (count $parts) -ge 2
+                    set -l bg_color $parts[-1]
+                    # Validate that bg_color is a number
+                    if string match -qr '^[0-9]+$' -- $bg_color
+                        # Values 0-8 are typically dark backgrounds
+                        if test $bg_color -le 8
+                            set theme dark
+                        else
+                            set theme light
+                        end
                     end
                 end
             end
@@ -43,8 +47,12 @@ function delta
             end
             
             # Method 3: Check for user preference file
-            if test -z "$theme" -a -f ~/.config/delta-theme
-                set theme (cat ~/.config/delta-theme | string trim)
+            if test -z "$theme" -a -f ~/.config/delta-theme -a -r ~/.config/delta-theme
+                set -l file_theme (read < ~/.config/delta-theme 2>/dev/null | string trim)
+                # Validate the theme value
+                if test "$file_theme" = "dark" -o "$file_theme" = "light"
+                    set theme $file_theme
+                end
             end
     end
     
