@@ -37,7 +37,7 @@ function delta
             end
             
             # Method 2: Try gsettings for GNOME/GTK environments
-            if test -z "$theme"
+            if test -z "$theme"; and command -v gsettings >/dev/null 2>&1
                 set -l color_scheme (gsettings get org.gnome.desktop.interface color-scheme 2>/dev/null | string trim -c \')
                 if test "$color_scheme" = "prefer-dark"
                     set theme dark
